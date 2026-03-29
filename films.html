@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wedding Films — Eleanor & James</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Great+Vibes&family=Montserrat:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --ivory:#faf7f2; --cream:#f5ede0; --champagne:#e8d5b7;
+  --gold:#c9a96e; --dark:#1a1410; --dark-soft:#2d2520; --text-muted:#9a8a7a;
+}
+html { scroll-behavior:smooth; }
+body { background:var(--dark); color:var(--ivory); font-family:'Montserrat',sans-serif; font-weight:300; overflow-x:hidden; cursor:none; }
+@media(hover:none){ body{cursor:auto;} .cursor{display:none;} }
+
+/* CURSOR */
+.cursor { position:fixed; top:0; left:0; z-index:9999; pointer-events:none; }
+.cursor-dot { width:6px; height:6px; background:var(--gold); border-radius:50%; transform:translate(-50%,-50%); position:absolute; }
+.cursor-ring { width:36px; height:36px; border:1px solid rgba(201,169,110,.5); border-radius:50%; transform:translate(-50%,-50%); position:absolute; top:0; left:0; }
+
+/* MUSIC */
+#music-ctrl { position:fixed; bottom:28px; right:28px; z-index:500; width:44px; height:44px; border-radius:50%; border:1px solid rgba(201,169,110,.5); background:rgba(26,20,16,.85); display:flex; align-items:center; justify-content:center; cursor:none; transition:border-color .3s; backdrop-filter:blur(8px); }
+#music-ctrl:hover { border-color:var(--gold); }
+#music-ctrl svg { color:var(--gold); }
+.music-ripple { position:absolute; inset:-6px; border:1px solid rgba(201,169,110,.25); border-radius:50%; animation:ripple 2.5s ease infinite; }
+.music-ripple:nth-child(2){ animation-delay:.8s; }
+@keyframes ripple{ 0%{transform:scale(1);opacity:.5;} 100%{transform:scale(1.6);opacity:0;} }
+#music-ctrl.muted .music-ripple { animation:none; opacity:0; }
+#music-ctrl.muted svg { opacity:.4; }
+@media(max-width:480px){ #music-ctrl{bottom:16px;right:16px;width:38px;height:38px;} }
+
+/* NAV */
+nav { position:fixed; top:0; left:0; right:0; z-index:200; padding:20px 48px; display:flex; align-items:center; justify-content:space-between; background:linear-gradient(to bottom,rgba(26,20,16,.95) 0%,transparent 100%); transition:background .4s,padding .3s; }
+nav.scrolled { background:rgba(26,20,16,.98); border-bottom:1px solid rgba(201,169,110,.12); padding:14px 48px; }
+.nav-monogram { font-family:'Great Vibes',cursive; font-size:28px; color:var(--gold); text-decoration:none; cursor:none; flex-shrink:0; }
+.nav-links { display:flex; gap:32px; list-style:none; }
+.nav-links a { font-size:10px; letter-spacing:3px; color:var(--champagne); text-decoration:none; text-transform:uppercase; transition:color .3s; cursor:none; }
+.nav-links a:hover, .nav-links a.active { color:var(--gold); }
+.nav-hamburger { display:none; flex-direction:column; gap:5px; background:none; border:none; cursor:pointer; padding:4px; }
+.nav-hamburger span { display:block; width:24px; height:1.5px; background:var(--champagne); transition:all .35s ease; }
+.nav-hamburger.open span:nth-child(1){ transform:translateY(6.5px) rotate(45deg); background:var(--gold); }
+.nav-hamburger.open span:nth-child(2){ opacity:0; }
+.nav-hamburger.open span:nth-child(3){ transform:translateY(-6.5px) rotate(-45deg); background:var(--gold); }
+.nav-drawer { display:none; position:fixed; inset:0; z-index:150; background:rgba(26,20,16,.98); flex-direction:column; align-items:center; justify-content:center; gap:36px; }
+.nav-drawer.open { display:flex; }
+.nav-drawer a { font-size:13px; letter-spacing:5px; color:var(--champagne); text-decoration:none; text-transform:uppercase; transition:color .3s; }
+.nav-drawer a:hover { color:var(--gold); }
+.nav-drawer-monogram { font-family:'Great Vibes',cursive; font-size:52px; color:var(--gold); margin-bottom:8px; }
+.nav-drawer-divider { width:40px; height:1px; background:rgba(201,169,110,.3); }
+@media(max-width:860px){ nav{padding:18px 24px;} nav.scrolled{padding:12px 24px;} .nav-links{display:none;} .nav-hamburger{display:flex;} }
+
+/* PAGE HERO */
+.gallery-hero { height:72vh; min-height:420px; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+.gallery-hero-bg { position:absolute; inset:0; transform:scale(1.08); animation:heroZoom 25s ease infinite alternate; overflow:hidden; }
+.gallery-hero-bg img { width:100%; height:100%; object-fit:cover; display:block; }
+.gallery-hero-bg-fallback { position:absolute; inset:0; background:linear-gradient(135deg,#1a1006 0%,#1a1410 100%); }
+.gallery-hero-overlay { position:absolute; inset:0; background:linear-gradient(to bottom,rgba(26,20,16,.45) 0%,rgba(26,20,16,.75) 100%); }
+@keyframes heroZoom{ from{transform:scale(1.08);} to{transform:scale(1.18);} }
+.gallery-hero-content { position:relative; z-index:2; text-align:center; padding:20px; }
+.gallery-hero-eyebrow { font-size:10px; letter-spacing:6px; text-transform:uppercase; color:var(--gold); display:block; margin-bottom:14px; }
+.gallery-hero-title { font-family:'Great Vibes',cursive; font-size:clamp(44px,9vw,88px); color:var(--ivory); }
+.gallery-hero-sub { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:clamp(13px,2vw,16px); color:var(--champagne); margin-top:10px; letter-spacing:3px; }
+
+/* BACK BUTTON */
+.back-btn { position:absolute; top:104px; left:48px; z-index:10; display:inline-flex; align-items:center; gap:10px; font-size:9px; letter-spacing:4px; color:var(--champagne); text-transform:uppercase; border:none; background:none; cursor:none; transition:color .3s; text-decoration:none; }
+.back-btn:hover { color:var(--gold); }
+.back-line { width:22px; height:1px; background:currentColor; }
+@media(max-width:860px){ .back-btn{top:80px;left:20px;} }
+
+/* FILMS CONTENT */
+.films-wrap { padding:80px 48px; max-width:1280px; margin:0 auto; }
+.section-label { text-align:center; margin-bottom:60px; }
+.section-eyebrow { font-size:10px; letter-spacing:5px; text-transform:uppercase; color:var(--gold); display:block; margin-bottom:12px; }
+.section-title { font-family:'Cormorant Garamond',serif; font-size:clamp(26px,4.5vw,48px); font-weight:300; color:var(--ivory); font-style:italic; }
+
+/* FEATURED FILM (first card — full width) */
+.featured-film {
+  position:relative; overflow:hidden;
+  aspect-ratio:21/9; cursor:none; margin-bottom:28px;
+  border:1px solid rgba(201,169,110,.12);
+  background:var(--dark-soft);
+}
+@media(max-width:768px){ .featured-film{aspect-ratio:16/9;} }
+
+/* VIDEO CARDS GRID */
+.films-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+}
+.video-card {
+  position:relative; overflow:hidden;
+  aspect-ratio:16/9; cursor:none;
+  border:1px solid rgba(201,169,110,.1);
+  background:var(--dark-soft);
+  transition:border-color .3s;
+}
+.video-card:hover { border-color:rgba(201,169,110,.35); }
+
+/* SHARED VIDEO CARD INNER */
+.vc-thumb { width:100%; height:100%; object-fit:cover; display:block; transition:transform .9s ease,filter .4s; }
+.video-card:hover .vc-thumb, .featured-film:hover .vc-thumb { transform:scale(1.05); filter:brightness(.7); }
+.featured-film:hover .vc-thumb { transform:scale(1.04); }
+.vc-overlay { position:absolute; inset:0; background:linear-gradient(to top,rgba(26,20,16,.82) 0%,rgba(26,20,16,.2) 55%,transparent 100%); display:flex; align-items:center; justify-content:center; }
+.play-ring { width:72px; height:72px; border:1.5px solid rgba(201,169,110,.75); border-radius:50%; display:flex; align-items:center; justify-content:center; transition:background .35s,transform .35s; }
+.video-card:hover .play-ring, .featured-film:hover .play-ring { background:rgba(201,169,110,.15); transform:scale(1.1); }
+.play-ring svg { color:var(--gold); margin-left:4px; }
+.vc-info { position:absolute; bottom:0; left:0; right:0; padding:20px 24px; }
+.vc-badge { font-size:8px; letter-spacing:3px; color:var(--gold); text-transform:uppercase; margin-bottom:6px; display:block; }
+.vc-title { font-family:'Cormorant Garamond',serif; font-size:clamp(16px,2.5vw,22px); font-style:italic; color:var(--ivory); margin-bottom:4px; }
+.vc-duration { font-size:9px; letter-spacing:2px; color:var(--text-muted); text-transform:uppercase; }
+
+/* Featured larger info */
+.featured-film .vc-info { padding:28px 36px; }
+.featured-film .vc-badge { font-size:9px; letter-spacing:4px; }
+.featured-film .vc-title { font-size:clamp(20px,3.5vw,32px); }
+.featured-film .play-ring { width:88px; height:88px; }
+
+/* PLACEHOLDER */
+.ph-box { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; background:var(--dark-soft); border:1px dashed rgba(201,169,110,.2); pointer-events:none; z-index:0; }
+.ph-icon { font-size:28px; opacity:.3; }
+.ph-label { font-size:8px; letter-spacing:1.5px; color:var(--text-muted); text-transform:uppercase; text-align:center; padding:0 14px; line-height:1.6; }
+
+/* VIDEO MODAL */
+#video-modal { display:none; position:fixed; inset:0; z-index:5000; background:rgba(8,6,4,.97); align-items:center; justify-content:center; flex-direction:column; gap:16px; }
+#video-modal.open { display:flex; }
+.modal-title { font-family:'Cormorant Garamond',serif; font-size:18px; font-style:italic; color:var(--champagne); letter-spacing:2px; }
+#video-player { width:min(82vw,1100px); aspect-ratio:16/9; background:#000; border:1px solid rgba(201,169,110,.18); }
+.vm-close { position:absolute; top:20px; right:24px; width:44px; height:44px; border:1px solid rgba(201,169,110,.4); border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; background:none; color:var(--gold); font-size:18px; transition:border-color .3s; }
+.vm-close:hover { border-color:var(--gold); }
+@media(max-width:600px){ #video-player{width:96vw;} }
+
+/* FOOTER */
+footer { padding:64px 48px 36px; background:var(--dark); text-align:center; border-top:1px solid rgba(201,169,110,.08); }
+.footer-monogram { font-family:'Great Vibes',cursive; font-size:44px; color:var(--gold); display:block; margin-bottom:10px; }
+.footer-names { font-family:'Cormorant Garamond',serif; font-size:12px; letter-spacing:5px; color:var(--champagne); text-transform:uppercase; margin-bottom:4px; }
+.footer-copy { font-size:9px; letter-spacing:2px; color:rgba(154,138,122,.3); margin-top:16px; }
+
+/* REVEAL */
+.reveal { opacity:0; transform:translateY(32px); transition:opacity .9s ease,transform .9s ease; }
+.reveal.visible { opacity:1; transform:translateY(0); }
+.reveal-delay-1 { transition-delay:.12s; }
+.reveal-delay-2 { transition-delay:.24s; }
+.reveal-delay-3 { transition-delay:.36s; }
+
+/* RESPONSIVE */
+@media(max-width:1024px){ .films-wrap{padding:64px 28px;} }
+@media(max-width:768px){
+  .films-wrap{padding:56px 16px;}
+  .films-grid{ grid-template-columns:repeat(2,1fr); gap:14px; }
+  footer{padding:48px 20px 28px;}
+}
+@media(max-width:480px){
+  .films-grid{ grid-template-columns:1fr; gap:12px; }
+  .featured-film .vc-info{padding:20px 20px;}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor">
+  <div class="cursor-ring" id="cursorRing"></div>
+  <div class="cursor-dot" id="cursorDot"></div>
+</div>
+
+<!--
+  🎵 BACKGROUND MUSIC
+  File: music/background.mp3
+-->
+<audio id="bg-music" loop preload="none">
+  <source src="music/background.mp3" type="audio/mpeg">
+</audio>
+
+<button id="music-ctrl" class="muted" title="Toggle music" onclick="toggleMusic()">
+  <div class="music-ripple"></div><div class="music-ripple"></div>
+  <svg id="icon-on" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="display:none"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+  <svg id="icon-off" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="3" y1="3" x2="21" y2="21" stroke-width="1.5"/></svg>
+</button>
+
+<nav id="nav">
+  <a href="index.html" class="nav-monogram">E & J</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="index.html#prewedding-section">Pre-Wedding</a></li>
+    <li><a href="wedding.html">Wedding</a></li>
+    <li><a href="films.html" class="active">Films</a></li>
+    <li><a href="index.html#story-section">Our Story</a></li>
+  </ul>
+  <button class="nav-hamburger" id="hamburger" onclick="toggleDrawer()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="nav-drawer" id="navDrawer">
+  <div class="nav-drawer-monogram">E & J</div>
+  <div class="nav-drawer-divider"></div>
+  <a href="index.html" onclick="closeDrawer()">Home</a>
+  <a href="index.html#prewedding-section" onclick="closeDrawer()">Pre-Wedding</a>
+  <a href="wedding.html" onclick="closeDrawer()">Wedding</a>
+  <a href="films.html" onclick="closeDrawer()">Films</a>
+  <a href="index.html#story-section" onclick="closeDrawer()">Our Story</a>
+</div>
+
+<!-- HERO -->
+<section class="gallery-hero">
+  <a href="index.html" class="back-btn"><div class="back-line"></div>Back</a>
+  <div class="gallery-hero-bg">
+    <div class="gallery-hero-bg-fallback"></div>
+    <!--
+      🖼 FILMS PAGE HERO IMAGE
+      File: images/hero/films-hero.jpg
+      Size: 1920×1080px, JPG quality 80%
+      Suggestion: A wide cinematic shot — first dance, confetti, or reception
+      Sources: pexels.com/search/african%20wedding%20dance/
+               pexels.com/search/black%20wedding%20reception/
+    -->
+    <img src="images/hero/films-hero.jpg" alt="" loading="eager"
+      style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1"
+      onerror="this.style.display='none'">
+  </div>
+  <div class="gallery-hero-overlay"></div>
+  <div class="gallery-hero-content">
+    <span class="gallery-hero-eyebrow">Chapter Three</span>
+    <h1 class="gallery-hero-title">Wedding Films</h1>
+    <p class="gallery-hero-sub">Cinematic Wedding Memories</p>
+  </div>
+</section>
+
+<!-- FILMS -->
+<div class="films-wrap">
+  <div class="section-label reveal">
+    <span class="section-eyebrow">The Films</span>
+    <h2 class="section-title">Watch Our Story</h2>
+  </div>
+
+  <!--
+    ════════════════════════════════════════════════════════════
+    🎬 FEATURED FILM (large card at top)
+    Thumbnail: images/films/film-01-thumb.jpg  (1920×820px ideal)
+    Video file: videos/film-01.mp4
+    ════════════════════════════════════════════════════════════
+  -->
+  <div class="featured-film reveal" id="featured-card" onclick="openVideo(0)">
+    <div class="ph-box"><div class="ph-icon">🎬</div><div class="ph-label">Featured film thumbnail:<br>images/films/film-01-thumb.jpg</div></div>
+    <img class="vc-thumb" src="images/films/film-01-thumb.jpg" alt="Wedding Film"
+      loading="eager"
+      onload="this.previousElementSibling.style.display='none'"
+      onerror="this.style.display='none'">
+    <div class="vc-overlay">
+      <div class="play-ring">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+    </div>
+    <div class="vc-info">
+      <span class="vc-badge">Featured Film</span>
+      <div class="vc-title">Our Wedding Film</div>
+      <div class="vc-duration">8 : 24</div>
+    </div>
+  </div>
+
+  <!--
+    🎬 VIDEO CARDS (3-column grid)
+    Add or remove cards by editing the `films` array in the JS below.
+  -->
+  <div class="films-grid" id="films-grid"></div>
+</div>
+
+<footer>
+  <span class="footer-monogram">E & J</span>
+  <div class="footer-names">Eleanor & James — Wedding Films</div>
+  <div class="footer-copy">Forever & Always</div>
+</footer>
+
+<!-- VIDEO MODAL -->
+<div id="video-modal">
+  <button class="vm-close" onclick="closeVideoModal()">✕</button>
+  <div class="modal-title" id="modal-title"></div>
+  <!--
+    The video player plays local MP4 files from your videos/ folder.
+    Supported format: MP4 (H.264 codec) — compress with HandBrake for web.
+  -->
+  <video id="video-player" controls playsinline>
+    Your browser does not support video playback.
+  </video>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+//  🎬 FILMS DATA — Edit this to match your video files
+//
+//  thumb  → thumbnail image  | folder: images/films/
+//  src    → video file       | folder: videos/
+//  title  → title shown on the card and in the player
+//  duration → shown as text (update manually to match your video)
+//
+//  NOTE: The first film (index 0) is shown as the featured large card above.
+//        Films at index 1, 2, 3+ appear in the grid below.
+//        Add as many as you like by adding more objects.
+// ══════════════════════════════════════════════════════════════════
+const films = [
+  {
+    title: 'Our Wedding Film',
+    duration: '8 : 24',
+    thumb: 'images/films/film-01-thumb.jpg',   // 🖼 thumbnail image (1920×820)
+    src: 'videos/film-01.mp4',                  // 🎬 video file
+    badge: 'Featured Film',
+  },
+  {
+    title: 'The Ceremony',
+    duration: '5 : 10',
+    thumb: 'images/films/film-02-thumb.jpg',    // 🖼 thumbnail (1280×720)
+    src: 'videos/film-02.mp4',                  // 🎬 video file
+    badge: 'Ceremony',
+  },
+  {
+    title: 'The Reception',
+    duration: '6 : 45',
+    thumb: 'images/films/film-03-thumb.jpg',    // 🖼 thumbnail (1280×720)
+    src: 'videos/film-03.mp4',                  // 🎬 video file
+    badge: 'Reception',
+  },
+  {
+    title: 'Highlights Reel',
+    duration: '3 : 22',
+    thumb: 'images/films/film-04-thumb.jpg',    // 🖼 thumbnail (1280×720)
+    src: 'videos/film-04.mp4',                  // 🎬 video file
+    badge: 'Highlights',
+  },
+  // ── ADD MORE FILMS BELOW ──
+  // {
+  //   title: 'Getting Ready',
+  //   duration: '4 : 00',
+  //   thumb: 'images/films/film-05-thumb.jpg',
+  //   src: 'videos/film-05.mp4',
+  //   badge: 'Behind the Scenes',
+  // },
+];
+
+// Build grid (index 1 onwards — index 0 is the featured card above)
+function buildFilmsGrid() {
+  const el = document.getElementById('films-grid');
+  films.slice(1).forEach((f, i) => {
+    const realIdx = i + 1;
+    const fname = f.thumb.split('/').pop();
+    el.innerHTML += `
+      <div class="video-card reveal reveal-delay-${(i%3)+1}" onclick="openVideo(${realIdx})">
+        <div class="ph-box"><div class="ph-icon">🎬</div><div class="ph-label">Thumbnail:<br>${fname}</div></div>
+        <img class="vc-thumb" src="${f.thumb}" alt="${f.title}" loading="lazy"
+          onload="this.previousElementSibling.style.display='none'"
+          onerror="this.style.display='none'">
+        <div class="vc-overlay">
+          <div class="play-ring">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+        </div>
+        <div class="vc-info">
+          <span class="vc-badge">${f.badge}</span>
+          <div class="vc-title">${f.title}</div>
+          <div class="vc-duration">${f.duration}</div>
+        </div>
+      </div>`;
+  });
+}
+buildFilmsGrid();
+
+// VIDEO MODAL
+function openVideo(idx) {
+  const f = films[idx];
+  const player = document.getElementById('video-player');
+  document.getElementById('modal-title').textContent = f.title;
+  player.src = f.src;
+  player.load();
+  document.getElementById('video-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  player.play().catch(() => {});
+}
+function closeVideoModal() {
+  const player = document.getElementById('video-player');
+  player.pause(); player.src = '';
+  document.getElementById('video-modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.getElementById('video-modal').addEventListener('click', e => { if (e.target===e.currentTarget) closeVideoModal(); });
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeVideoModal(); });
+
+// MOBILE CURSOR behavior: cards should be clickable
+document.querySelectorAll('.video-card, .featured-film').forEach(el => el.style.cursor = 'pointer');
+
+// NAV DRAWER
+function toggleDrawer(){ document.getElementById('navDrawer').classList.toggle('open'); document.getElementById('hamburger').classList.toggle('open'); document.body.style.overflow=document.getElementById('navDrawer').classList.contains('open')?'hidden':''; }
+function closeDrawer(){ document.getElementById('navDrawer').classList.remove('open'); document.getElementById('hamburger').classList.remove('open'); document.body.style.overflow=''; }
+
+// SCROLL REVEAL
+const ro = new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+// CURSOR
+const dot=document.getElementById('cursorDot'),ring=document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.left=mx+'px';dot.style.top=my+'px';});
+(function ac(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(ac);})();
+
+// NAV SCROLL
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',scrollY>60));
+
+// MUSIC
+const audio=document.getElementById('bg-music');
+let playing=false,started=false;
+function tryStart(){if(started)return;started=true;audio.volume=0.18;audio.play().then(()=>{playing=true;updateMusicUI();}).catch(()=>{});document.removeEventListener('click',tryStart);document.removeEventListener('touchstart',tryStart);}
+document.addEventListener('click',tryStart);document.addEventListener('touchstart',tryStart);
+function toggleMusic(){if(!started){tryStart();return;}playing?(audio.pause(),playing=false):(audio.play(),playing=true);updateMusicUI();}
+function updateMusicUI(){document.getElementById('music-ctrl').classList.toggle('muted',!playing);document.getElementById('icon-on').style.display=playing?'block':'none';document.getElementById('icon-off').style.display=playing?'none':'block';}
+</script>
+</body>
+</html>

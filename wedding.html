@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wedding Day — Eleanor & James</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Great+Vibes&family=Montserrat:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --ivory:#faf7f2; --cream:#f5ede0; --champagne:#e8d5b7;
+  --gold:#c9a96e; --dark:#1a1410; --dark-soft:#2d2520; --text-muted:#9a8a7a;
+}
+html { scroll-behavior:smooth; }
+body { background:var(--dark); color:var(--ivory); font-family:'Montserrat',sans-serif; font-weight:300; overflow-x:hidden; cursor:none; }
+@media(hover:none){ body{cursor:auto;} .cursor{display:none;} }
+
+/* CURSOR */
+.cursor { position:fixed; top:0; left:0; z-index:9999; pointer-events:none; }
+.cursor-dot { width:6px; height:6px; background:var(--gold); border-radius:50%; transform:translate(-50%,-50%); position:absolute; }
+.cursor-ring { width:36px; height:36px; border:1px solid rgba(201,169,110,.5); border-radius:50%; transform:translate(-50%,-50%); position:absolute; top:0; left:0; }
+
+/* MUSIC */
+#music-ctrl { position:fixed; bottom:28px; right:28px; z-index:500; width:44px; height:44px; border-radius:50%; border:1px solid rgba(201,169,110,.5); background:rgba(26,20,16,.85); display:flex; align-items:center; justify-content:center; cursor:none; transition:border-color .3s; backdrop-filter:blur(8px); }
+#music-ctrl:hover { border-color:var(--gold); }
+#music-ctrl svg { color:var(--gold); }
+.music-ripple { position:absolute; inset:-6px; border:1px solid rgba(201,169,110,.25); border-radius:50%; animation:ripple 2.5s ease infinite; }
+.music-ripple:nth-child(2){ animation-delay:.8s; }
+@keyframes ripple{ 0%{transform:scale(1);opacity:.5;} 100%{transform:scale(1.6);opacity:0;} }
+#music-ctrl.muted .music-ripple { animation:none; opacity:0; }
+#music-ctrl.muted svg { opacity:.4; }
+@media(max-width:480px){ #music-ctrl{bottom:16px;right:16px;width:38px;height:38px;} }
+
+/* NAV */
+nav { position:fixed; top:0; left:0; right:0; z-index:200; padding:20px 48px; display:flex; align-items:center; justify-content:space-between; background:linear-gradient(to bottom,rgba(26,20,16,.95) 0%,transparent 100%); transition:background .4s,padding .3s; }
+nav.scrolled { background:rgba(26,20,16,.98); border-bottom:1px solid rgba(201,169,110,.12); padding:14px 48px; }
+.nav-monogram { font-family:'Great Vibes',cursive; font-size:28px; color:var(--gold); text-decoration:none; cursor:none; flex-shrink:0; }
+.nav-links { display:flex; gap:32px; list-style:none; }
+.nav-links a { font-size:10px; letter-spacing:3px; color:var(--champagne); text-decoration:none; text-transform:uppercase; transition:color .3s; cursor:none; }
+.nav-links a:hover, .nav-links a.active { color:var(--gold); }
+.nav-hamburger { display:none; flex-direction:column; gap:5px; background:none; border:none; cursor:pointer; padding:4px; }
+.nav-hamburger span { display:block; width:24px; height:1.5px; background:var(--champagne); transition:all .35s ease; }
+.nav-hamburger.open span:nth-child(1){ transform:translateY(6.5px) rotate(45deg); background:var(--gold); }
+.nav-hamburger.open span:nth-child(2){ opacity:0; }
+.nav-hamburger.open span:nth-child(3){ transform:translateY(-6.5px) rotate(-45deg); background:var(--gold); }
+.nav-drawer { display:none; position:fixed; inset:0; z-index:150; background:rgba(26,20,16,.98); flex-direction:column; align-items:center; justify-content:center; gap:36px; }
+.nav-drawer.open { display:flex; }
+.nav-drawer a { font-size:13px; letter-spacing:5px; color:var(--champagne); text-decoration:none; text-transform:uppercase; transition:color .3s; }
+.nav-drawer a:hover { color:var(--gold); }
+.nav-drawer-monogram { font-family:'Great Vibes',cursive; font-size:52px; color:var(--gold); margin-bottom:8px; }
+.nav-drawer-divider { width:40px; height:1px; background:rgba(201,169,110,.3); }
+@media(max-width:860px){ nav{padding:18px 24px;} nav.scrolled{padding:12px 24px;} .nav-links{display:none;} .nav-hamburger{display:flex;} }
+
+/* PAGE HERO */
+.gallery-hero { height:72vh; min-height:420px; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+.gallery-hero-bg { position:absolute; inset:0; transform:scale(1.08); animation:heroZoom 25s ease infinite alternate; overflow:hidden; }
+.gallery-hero-bg img { width:100%; height:100%; object-fit:cover; display:block; }
+.gallery-hero-bg-fallback { position:absolute; inset:0; background:linear-gradient(135deg,#1f160c 0%,#1a1410 100%); }
+.gallery-hero-overlay { position:absolute; inset:0; background:linear-gradient(to bottom,rgba(26,20,16,.45) 0%,rgba(26,20,16,.72) 100%); }
+@keyframes heroZoom{ from{transform:scale(1.08);} to{transform:scale(1.18);} }
+.gallery-hero-content { position:relative; z-index:2; text-align:center; padding:20px; }
+.gallery-hero-eyebrow { font-size:10px; letter-spacing:6px; text-transform:uppercase; color:var(--gold); display:block; margin-bottom:14px; }
+.gallery-hero-title { font-family:'Great Vibes',cursive; font-size:clamp(44px,9vw,88px); color:var(--ivory); }
+.gallery-hero-sub { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:clamp(13px,2vw,16px); color:var(--champagne); margin-top:10px; letter-spacing:3px; }
+
+/* BACK BUTTON */
+.back-btn { position:absolute; top:104px; left:48px; z-index:10; display:inline-flex; align-items:center; gap:10px; font-size:9px; letter-spacing:4px; color:var(--champagne); text-transform:uppercase; border:none; background:none; cursor:none; transition:color .3s; text-decoration:none; }
+.back-btn:hover { color:var(--gold); }
+.back-line { width:22px; height:1px; background:currentColor; }
+@media(max-width:860px){ .back-btn{top:80px;left:20px;} }
+
+/* GALLERY GRID */
+.gallery-wrap { padding:80px 48px; max-width:1400px; margin:0 auto; }
+.section-label { text-align:center; margin-bottom:56px; }
+.section-eyebrow { font-size:10px; letter-spacing:5px; text-transform:uppercase; color:var(--gold); display:block; margin-bottom:12px; }
+.section-title { font-family:'Cormorant Garamond',serif; font-size:clamp(26px,4.5vw,48px); font-weight:300; color:var(--ivory); font-style:italic; }
+
+/* MASONRY */
+.masonry-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.masonry-grid .img-item:nth-child(3n+1) { grid-row:span 2; aspect-ratio:3/5 !important; }
+.masonry-grid .img-item:nth-child(5) { grid-column:span 2; aspect-ratio:16/9 !important; }
+.img-item { position:relative; overflow:hidden; aspect-ratio:3/4; background:var(--dark-soft); cursor:none; }
+.img-item img { width:100%; height:100%; object-fit:cover; display:block; transform:scale(1.03); transition:transform 1s cubic-bezier(.25,.46,.45,.94); position:relative; z-index:1; }
+.img-item:hover img { transform:scale(1.1); }
+.img-overlay { position:absolute; inset:0; background:rgba(26,20,16,0); transition:background .4s; display:flex; align-items:center; justify-content:center; z-index:2; }
+.img-item:hover .img-overlay { background:rgba(26,20,16,.32); }
+.img-zoom-icon { width:46px; height:46px; border:1px solid rgba(201,169,110,.8); border-radius:50%; display:flex; align-items:center; justify-content:center; opacity:0; transform:scale(.7); transition:opacity .3s,transform .3s; color:var(--gold); font-size:15px; }
+.img-item:hover .img-zoom-icon { opacity:1; transform:scale(1); }
+
+/* PLACEHOLDER */
+.ph-box { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; background:var(--dark-soft); border:1px dashed rgba(201,169,110,.2); pointer-events:none; z-index:0; }
+.ph-icon { font-size:24px; opacity:.3; }
+.ph-label { font-size:8px; letter-spacing:1.5px; color:var(--text-muted); text-transform:uppercase; text-align:center; padding:0 12px; line-height:1.6; }
+
+/* LIGHTBOX */
+#lightbox { display:none; position:fixed; inset:0; z-index:5000; background:rgba(10,8,6,.97); align-items:center; justify-content:center; }
+#lightbox.open { display:flex; }
+#lightbox-img { max-width:88vw; max-height:86vh; object-fit:contain; animation:lbIn .4s ease; border:1px solid rgba(201,169,110,.1); }
+@keyframes lbIn{ from{opacity:0;transform:scale(.96);} to{opacity:1;transform:scale(1);} }
+.lb-close { position:absolute; top:20px; right:24px; width:44px; height:44px; border:1px solid rgba(201,169,110,.4); border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; background:none; color:var(--gold); font-size:18px; transition:border-color .3s; }
+.lb-close:hover { border-color:var(--gold); }
+.lb-nav { position:absolute; top:50%; transform:translateY(-50%); width:50px; height:50px; border:1px solid rgba(201,169,110,.3); border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; background:none; color:var(--gold); font-size:22px; transition:border-color .3s,background .3s; }
+.lb-nav:hover { border-color:var(--gold); background:rgba(201,169,110,.1); }
+#lb-prev{left:24px;} #lb-next{right:24px;}
+.lb-counter { position:absolute; bottom:20px; left:50%; transform:translateX(-50%); font-size:10px; letter-spacing:3px; color:var(--text-muted); }
+@media(max-width:600px){ #lb-prev{left:8px;} #lb-next{right:8px;} .lb-nav{width:38px;height:38px;font-size:18px;} #lightbox-img{max-width:96vw;max-height:80vh;} }
+
+/* FOOTER */
+footer { padding:64px 48px 36px; background:var(--dark); text-align:center; border-top:1px solid rgba(201,169,110,.08); }
+.footer-monogram { font-family:'Great Vibes',cursive; font-size:44px; color:var(--gold); display:block; margin-bottom:10px; }
+.footer-names { font-family:'Cormorant Garamond',serif; font-size:12px; letter-spacing:5px; color:var(--champagne); text-transform:uppercase; margin-bottom:4px; }
+.footer-copy { font-size:9px; letter-spacing:2px; color:rgba(154,138,122,.3); margin-top:16px; }
+
+/* REVEAL */
+.reveal { opacity:0; transform:translateY(32px); transition:opacity .9s ease,transform .9s ease; }
+.reveal.visible { opacity:1; transform:translateY(0); }
+
+/* RESPONSIVE */
+@media(max-width:1024px){ .gallery-wrap{padding:64px 28px;} }
+@media(max-width:768px){
+  .gallery-wrap{padding:56px 16px;}
+  .masonry-grid{ grid-template-columns:repeat(2,1fr); }
+  .masonry-grid .img-item:nth-child(3n+1){ grid-row:span 1; aspect-ratio:3/4 !important; }
+  .masonry-grid .img-item:nth-child(5){ grid-column:span 1; aspect-ratio:3/4 !important; }
+  footer{padding:48px 20px 28px;}
+}
+@media(max-width:480px){
+  .masonry-grid{ grid-template-columns:1fr; gap:10px; }
+  .masonry-grid .img-item{ aspect-ratio:4/3 !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor">
+  <div class="cursor-ring" id="cursorRing"></div>
+  <div class="cursor-dot" id="cursorDot"></div>
+</div>
+
+<!--
+  🎵 BACKGROUND MUSIC — shared across all pages
+  File: music/background.mp3
+-->
+<audio id="bg-music" loop preload="none">
+  <source src="music/background.mp3" type="audio/mpeg">
+</audio>
+
+<button id="music-ctrl" class="muted" title="Toggle music" onclick="toggleMusic()">
+  <div class="music-ripple"></div><div class="music-ripple"></div>
+  <svg id="icon-on" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="display:none"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+  <svg id="icon-off" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="3" y1="3" x2="21" y2="21" stroke-width="1.5"/></svg>
+</button>
+
+<nav id="nav">
+  <a href="index.html" class="nav-monogram">E & J</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="index.html#prewedding-section">Pre-Wedding</a></li>
+    <li><a href="wedding.html" class="active">Wedding</a></li>
+    <li><a href="films.html">Films</a></li>
+    <li><a href="index.html#story-section">Our Story</a></li>
+  </ul>
+  <button class="nav-hamburger" id="hamburger" onclick="toggleDrawer()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="nav-drawer" id="navDrawer">
+  <div class="nav-drawer-monogram">E & J</div>
+  <div class="nav-drawer-divider"></div>
+  <a href="index.html" onclick="closeDrawer()">Home</a>
+  <a href="index.html#prewedding-section" onclick="closeDrawer()">Pre-Wedding</a>
+  <a href="wedding.html" onclick="closeDrawer()">Wedding</a>
+  <a href="films.html" onclick="closeDrawer()">Films</a>
+  <a href="index.html#story-section" onclick="closeDrawer()">Our Story</a>
+</div>
+
+<!-- HERO -->
+<section class="gallery-hero">
+  <a href="index.html" class="back-btn"><div class="back-line"></div>Back</a>
+  <div class="gallery-hero-bg">
+    <div class="gallery-hero-bg-fallback"></div>
+    <!--
+      🖼 WEDDING PAGE HERO IMAGE
+      File: images/hero/wedding-hero.jpg
+      Size: 1920×1080px, JPG quality 80%
+      Suggestion: A grand ceremony shot — couple at altar, church, or outdoor setup
+      Sources: pexels.com/search/black%20bride%20groom/
+               pexels.com/search/nigerian%20wedding%20ceremony/
+    -->
+    <img src="images/hero/wedding-hero.jpg" alt="" loading="eager"
+      style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1"
+      onerror="this.style.display='none'">
+  </div>
+  <div class="gallery-hero-overlay"></div>
+  <div class="gallery-hero-content">
+    <span class="gallery-hero-eyebrow">Chapter Two</span>
+    <h1 class="gallery-hero-title">Wedding Day</h1>
+    <p class="gallery-hero-sub">The Grand Celebration · September 14, 2024</p>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<div class="gallery-wrap">
+  <div class="section-label reveal">
+    <span class="section-eyebrow">The Gallery</span>
+    <h2 class="section-title">Wedding Photographs</h2>
+  </div>
+  <!--
+    🖼 WEDDING DAY GALLERY PHOTOS
+    Folder: images/wedding/
+    Files: wd-01.jpg through wd-09.jpg (add more by editing the JS array below)
+    Size: 1200px wide, JPG quality 75-80%
+    Sources: pexels.com/search/nigerian%20wedding/
+             pexels.com/search/african%20wedding%20reception/
+             unsplash.com/s/photos/african-wedding
+    TIP:
+      Slots 1, 4, 7 → portrait (tall) — use vertical ceremony/couple shots
+      Slot 5 → landscape (wide) — use a reception/group/crowd wide shot
+  -->
+  <div class="masonry-grid reveal" id="wedding-grid"></div>
+</div>
+
+<footer>
+  <span class="footer-monogram">E & J</span>
+  <div class="footer-names">Eleanor & James — Wedding Day</div>
+  <div class="footer-copy">Forever & Always</div>
+</footer>
+
+<div id="lightbox">
+  <button class="lb-close" onclick="closeLightbox()">✕</button>
+  <button class="lb-nav" id="lb-prev" onclick="lbNav(-1)">&#8249;</button>
+  <img id="lightbox-img" src="" alt="" style="transition:opacity .25s">
+  <button class="lb-nav" id="lb-next" onclick="lbNav(1)">&#8250;</button>
+  <div class="lb-counter" id="lb-counter"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  🖼 WEDDING PHOTOS — Edit filenames here
+//  All files go in: images/wedding/
+// ══════════════════════════════════════════════
+const weddingPhotos = [
+  'images/wedding/wd-01.jpg',   // portrait — large tall slot
+  'images/wedding/wd-02.jpg',
+  'images/wedding/wd-03.jpg',
+  'images/wedding/wd-04.jpg',   // portrait — large tall slot
+  'images/wedding/wd-05.jpg',   // landscape — wide panoramic slot
+  'images/wedding/wd-06.jpg',
+  'images/wedding/wd-07.jpg',   // portrait — large tall slot
+  'images/wedding/wd-08.jpg',
+  'images/wedding/wd-09.jpg',
+  // Add more: 'images/wedding/wd-10.jpg',
+];
+
+function buildGrid() {
+  const el = document.getElementById('wedding-grid');
+  weddingPhotos.forEach((src, i) => {
+    const fname = src.split('/').pop();
+    el.innerHTML += `
+      <div class="img-item" onclick="openLb(${i})" style="transition-delay:${(i%3)*0.08}s">
+        <div class="ph-box"><div class="ph-icon">🖼</div><div class="ph-label">${fname}</div></div>
+        <img src="${src}" alt="Wedding photo ${i+1}" loading="lazy"
+          onload="this.previousElementSibling.style.display='none'"
+          onerror="this.style.display='none'">
+        <div class="img-overlay"><div class="img-zoom-icon">⊕</div></div>
+      </div>`;
+  });
+}
+buildGrid();
+
+let lbIdx = 0;
+function openLb(i) { lbIdx=i; renderLb(); document.getElementById('lightbox').classList.add('open'); document.body.style.overflow='hidden'; }
+function renderLb() {
+  const img = document.getElementById('lightbox-img');
+  img.style.opacity='0'; img.src=weddingPhotos[lbIdx];
+  img.onload=()=>img.style.opacity='1';
+  document.getElementById('lb-counter').textContent=`${lbIdx+1} / ${weddingPhotos.length}`;
+}
+function lbNav(d){ lbIdx=(lbIdx+d+weddingPhotos.length)%weddingPhotos.length; renderLb(); }
+function closeLightbox(){ document.getElementById('lightbox').classList.remove('open'); document.body.style.overflow=''; }
+document.getElementById('lightbox').addEventListener('click',e=>{if(e.target===e.currentTarget)closeLightbox();});
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('lightbox').classList.contains('open'))return;
+  if(e.key==='ArrowLeft')lbNav(-1);
+  else if(e.key==='ArrowRight')lbNav(1);
+  else if(e.key==='Escape')closeLightbox();
+});
+
+function toggleDrawer(){ document.getElementById('navDrawer').classList.toggle('open'); document.getElementById('hamburger').classList.toggle('open'); }
+function closeDrawer(){ document.getElementById('navDrawer').classList.remove('open'); document.getElementById('hamburger').classList.remove('open'); }
+
+const ro = new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+const dot=document.getElementById('cursorDot'),ring=document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.left=mx+'px';dot.style.top=my+'px';});
+(function ac(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(ac);})();
+
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',scrollY>60));
+
+const audio=document.getElementById('bg-music');
+let playing=false,started=false;
+function tryStart(){if(started)return;started=true;audio.volume=0.18;audio.play().then(()=>{playing=true;updateMusicUI();}).catch(()=>{});document.removeEventListener('click',tryStart);document.removeEventListener('touchstart',tryStart);}
+document.addEventListener('click',tryStart);document.addEventListener('touchstart',tryStart);
+function toggleMusic(){if(!started){tryStart();return;}playing?(audio.pause(),playing=false):(audio.play(),playing=true);updateMusicUI();}
+function updateMusicUI(){document.getElementById('music-ctrl').classList.toggle('muted',!playing);document.getElementById('icon-on').style.display=playing?'block':'none';document.getElementById('icon-off').style.display=playing?'none':'block';}
+</script>
+</body>
+</html>
